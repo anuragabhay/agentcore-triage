@@ -24,6 +24,9 @@ class OrchestratorManager:
         past_episodes = self.memory.search_episodes(ticket_id, query_text=summary)
         print(f"[Orchestrator] Found {len(past_episodes)} matching historical context episodes.")
 
+        if mode == "query_episodes":
+            return {"ticket_id": ticket_id, "past_episodes": past_episodes, "status": "Search completed."}
+
         # 3. Formulate Action Playbook
         playbook = self.planner.plan(ticket_type, summary)
         print(f"[Orchestrator] Execution Plan Matrix: {playbook}")
@@ -44,6 +47,7 @@ class OrchestratorManager:
         )
 
         # 6. Build and store Episode block
-        self.memory.save_episode(ticket_id, playbook, findings, outcome="RESOLVED")
+        description = ticket_data.get("description", "")
+        self.memory.save_episode(ticket_id, summary, description, playbook, findings, outcome="RESOLVED")
 
         return {"ticket_id": ticket_id, "status": "PROCESSED", "steps_taken": playbook}
